@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2026 March Madness — Sweet 16 Picks</title>
+  <style>
+    :root {
+      --orange: #e85d04;
+      --gold: #f4a828;
+      --navy: #1a1f3a;
+      --bg: #0f1228;
+      --card: #1e2440;
+      --card2: #252b4a;
+      --text: #e8eaf6;
+      --muted: #7986cb;
+      --green: #66bb6a;
+      --red: #ef5350;
+      --border: rgba(255,255,255,0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      min-height: 100vh;
+      padding: 1.5rem 1rem 3rem;
+    }
+
+    /* ── Header ── */
+    header { text-align: center; margin-bottom: 2rem; }
+    .title {
+      font-size: 2rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      background: linear-gradient(135deg, var(--orange), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .subtitle { color: var(--muted); margin-top: 0.3rem; font-size: 0.9rem; letter-spacing: 1px; }
+    .hint { color: var(--muted); margin-top: 0.6rem; font-size: 0.78rem; opacity: 0.7; }
+    .controls { margin-top: 1rem; display: flex; justify-content: center; gap: 0.75rem; }
+    button {
+      padding: 0.45rem 1.1rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: opacity 0.15s;
+    }
+    button:hover { opacity: 0.85; }
+    .btn-reset { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
+
+    /* ── Layout ── */
+    .bracket {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    .regions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+
+    /* ── Region card ── */
+    .region-card {
+      background: var(--card);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .region-head {
+      padding: 0.75rem 1rem;
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .region-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .region-body { padding: 0.85rem; display: flex; flex-direction: column; gap: 0.6rem; }
+
+    /* ── Round label ── */
+    .round-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--orange);
+      padding: 0 0.1rem;
+    }
+
+    /* ── Matchup ── */
+    .matchup {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .team {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.55rem 0.75rem;
+      cursor: pointer;
+      transition: background 0.12s;
+      border-top: 1px solid var(--border);
+      user-select: none;
+    }
+    .team:first-child { border-top: none; }
+    .team:hover:not(.tbd):not(.eliminated) { background: rgba(232,93,4,0.12); }
+    .team.winner { background: rgba(102,187,106,0.12); }
+    .team.eliminated { opacity: 0.35; cursor: default; }
+    .team.tbd { cursor: default; }
+    .seed {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px; height: 22px;
+      background: rgba(255,255,255,0.07);
+      border-radius: 4px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      color: var(--muted);
+    }
+    .team-name {
+      flex: 1;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+    .team.winner .team-name { font-weight: 700; color: var(--green); }
+    .team.tbd .team-name { color: var(--muted); font-style: italic; }
+    .check { color: var(--green); font-size: 0.8rem; flex-shrink: 0; }
+    .region-tag {
+      font-size: 0.68rem;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    /* ── Arrow connector ── */
+    .arrow {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.75rem;
+      opacity: 0.5;
+    }
+
+    /* ── Final Four / Championship ── */
+    .postseason-section {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+    .section-title {
+      text-align: center;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      color: var(--gold);
+      border-top: 1px solid var(--border);
+      padding-top: 1rem;
+    }
+    .ff-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+    .champ-row {
+      display: flex;
+      justify-content: center;
+    }
+    .champ-card {
+      background: var(--card);
+      border: 2px solid var(--gold);
+      border-radius: 12px;
+      overflow: hidden;
+      width: 100%;
+      max-width: 480px;
+    }
+    .champ-card .region-head {
+      background: linear-gradient(135deg, rgba(244,168,40,0.15), rgba(232,93,4,0.15));
+      color: var(--gold);
+    }
+
+    /* ── Champion display ── */
+    .champion-wrap {
+      display: flex;
+      justify-content: center;
+    }
+    .champion-box {
+      text-align: center;
+      padding: 1.75rem 2rem;
+      background: linear-gradient(135deg, rgba(244,168,40,0.1), rgba(232,93,4,0.08));
+      border: 2px solid var(--gold);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 360px;
+    }
+    .champion-box.hidden { display: none; }
+    .trophy { font-size: 2.5rem; }
+    .champ-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--gold);
+      margin-top: 0.5rem;
+    }
+    .champ-name {
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: white;
+      margin-top: 0.25rem;
+    }
+    .champ-seed {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 0.2rem;
+    }
+
+    @media (max-width: 640px) {
+      .regions-row, .ff-row { grid-template-columns: 1fr; }
+      .title { font-size: 1.4rem; letter-spacing: 1px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="title">2026 March Madness</div>
+  <div class="subtitle">Sweet Sixteen — Bracket Predictions</div>
+  <div class="hint">Click a team to pick them as the winner · Double-click a team name to edit it</div>
+  <div class="controls">
+    <button class="btn-reset" onclick="resetBracket()">↺ Reset Bracket</button>
+  </div>
+</header>
+
+<div class="bracket">
+  <div class="regions-row" id="regionsRow"></div>
+</div>
+
+<div class="postseason-section" style="margin-top: 1.5rem;">
+  <div class="section-title">Final Four &amp; Championship</div>
+  <div class="ff-row" id="ffRow"></div>
+  <div class="champ-row">
+    <div class="champ-card" id="champCard"></div>
+  </div>
+  <div class="champion-wrap">
+    <div class="champion-box hidden" id="championBox">
+      <div class="trophy">🏆</div>
+      <div class="champ-label">2026 NCAA Champion</div>
+      <div class="champ-name" id="champName"></div>
+      <div class="champ-seed" id="champSeed"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── Region colors and matchups ──────────────────────────────────────────────
+  const REGIONS = [
+    {
+      id: 'east', name: 'East', color: '#4fc3f7',
+      games: [
+        [{ seed: 1, name: 'Duke' },    { seed: 5, name: 'Oregon' }],
+        [{ seed: 3, name: 'Wisconsin'}, { seed: 2, name: 'Alabama' }],
+      ]
+    },
+    {
+      id: 'west', name: 'West', color: '#ef9a9a',
+      games: [
+        [{ seed: 1, name: 'Kansas' },   { seed: 4, name: 'Clemson' }],
+        [{ seed: 3, name: 'Baylor' },   { seed: 2, name: 'Arizona' }],
+      ]
+    },
+    {
+      id: 'south', name: 'South', color: '#a5d6a7',
+      games: [
+        [{ seed: 1, name: 'Auburn' },   { seed: 5, name: 'Michigan St' }],
+        [{ seed: 2, name: 'Florida' },  { seed: 3, name: 'Creighton' }],
+      ]
+    },
+    {
+      id: 'midwest', name: 'Midwest', color: '#ce93d8',
+      games: [
+        [{ seed: 1, name: 'Houston' },  { seed: 4, name: 'Purdue' }],
+        [{ seed: 2, name: 'Iowa St' },  { seed: 3, name: 'Gonzaga' }],
+      ]
+    },
+  ];
+
+  // Final Four pairings: region A vs region B
+  const FF_MATCHUPS = [
+    ['east',  'west'],
+    ['south', 'midwest'],
+  ];
+
+  // ── State ───────────────────────────────────────────────────────────────────
+  let picks = { s16: {}, e8: {}, ff: {}, champ: null };
+
+  // ── Helpers ─────────────────────────────────────────────────────────────────
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  function teamEl(team, opts = {}) {
+    const { isWinner = false, isEliminated = false, isTbd = false, showRegion = '' } = opts;
+    const div = document.createElement('div');
+    div.className = 'team' + (isWinner ? ' winner' : isEliminated ? ' eliminated' : isTbd ? ' tbd' : '');
+    div.innerHTML =
+      `<span class="seed">${team ? team.seed : '?'}</span>` +
+      `<span class="team-name">${team ? team.name : 'TBD'}</span>` +
+      (showRegion ? `<span class="region-tag">(${cap(showRegion)})</span>` : '') +
+      (isWinner ? `<span class="check">✓</span>` : '');
+    return div;
+  }
+
+  function makeMatchup(teams, onPick, winner) {
+    // teams: array of { team, regionId? } objects
+    const wrap = document.createElement('div');
+    wrap.className = 'matchup';
+    teams.forEach(({ team, regionId }) => {
+      const isWinner = team && winner && winner.name === team.name;
+      const isEliminated = team && winner && !isWinner;
+      const isTbd = !team;
+      const el = teamEl(team, { isWinner, isEliminated, isTbd, showRegion: regionId || '' });
+      if (team && !isTbd) {
+        el.onclick = () => onPick(team);
+        // Double-click to rename
+        el.querySelector('.team-name').addEventListener('dblclick', (e) => {
+          e.stopPropagation();
+          renamePick(team, el.querySelector('.team-name'));
+        });
+      }
+      wrap.appendChild(el);
+    });
+    return wrap;
+  }
+
+  // Inline rename
+  function renamePick(team, nameEl) {
+    const original = team.name;
+    nameEl.contentEditable = 'true';
+    nameEl.style.outline = '1px solid var(--orange)';
+    nameEl.style.borderRadius = '3px';
+    nameEl.focus();
+
+    // Select all text
+    const range = document.createRange();
+    range.selectNodeContents(nameEl);
+    window.getSelection().removeAllRanges();
+    window.getSelection().addRange(range);
+
+    function finish() {
+      const newName = nameEl.textContent.trim() || original;
+      nameEl.contentEditable = 'false';
+      nameEl.style.outline = '';
+      // Update the team name everywhere in REGIONS
+      for (const r of REGIONS) {
+        for (const g of r.games) {
+          for (const t of g) {
+            if (t.name === original) t.name = newName;
+          }
+        }
+      }
+      // Update any picks that referenced the old name
+      updatePickNames(original, newName);
+      render();
+    }
+
+    nameEl.onblur = finish;
+    nameEl.onkeydown = (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); nameEl.blur(); }
+      if (e.key === 'Escape') { nameEl.textContent = original; nameEl.blur(); }
+    };
+  }
+
+  function updatePickNames(oldName, newName) {
+    function fixTeam(t) { if (t && t.name === oldName) t.name = newName; }
+    for (const v of Object.values(picks.s16)) fixTeam(v);
+    for (const v of Object.values(picks.e8))  fixTeam(v);
+    for (const v of Object.values(picks.ff))  fixTeam(v);
+    fixTeam(picks.champ);
+  }
+
+  // ── Downstream clearing ──────────────────────────────────────────────────────
+  function clearFrom(round, regionId) {
+    if (round === 's16') {
+      picks.e8[regionId] = null;
+      clearFrom('e8', regionId);
+    } else if (round === 'e8') {
+      const ffIdx = FF_MATCHUPS.findIndex(m => m.includes(regionId));
+      if (ffIdx >= 0) {
+        picks.ff[`ff-${ffIdx}`] = null;
+        picks.champ = null;
+      }
+    }
+  }
+
+  // ── Pick handlers ────────────────────────────────────────────────────────────
+  function pickS16(matchupKey, regionId, team) {
+    const cur = picks.s16[matchupKey];
+    picks.s16[matchupKey] = (cur && cur.name === team.name) ? null : team;
+    clearFrom('s16', regionId);
+    render();
+  }
+
+  function pickE8(regionId, team) {
+    const cur = picks.e8[regionId];
+    picks.e8[regionId] = (cur && cur.name === team.name) ? null : team;
+    clearFrom('e8', regionId);
+    render();
+  }
+
+  function pickFF(ffKey, team) {
+    const cur = picks.ff[ffKey];
+    picks.ff[ffKey] = (cur && cur.name === team.name) ? null : team;
+    picks.champ = null;
+    render();
+  }
+
+  function pickChamp(team) {
+    picks.champ = (picks.champ && picks.champ.name === team.name) ? null : team;
+    render();
+  }
+
+  function resetBracket() {
+    picks = { s16: {}, e8: {}, ff: {}, champ: null };
+    render();
+  }
+
+  // ── Render ───────────────────────────────────────────────────────────────────
+  function render() {
+    renderRegions();
+    renderFinalFour();
+    renderChampionship();
+  }
+
+  function renderRegions() {
+    const row = document.getElementById('regionsRow');
+    row.innerHTML = '';
+
+    REGIONS.forEach(region => {
+      const card = document.createElement('div');
+      card.className = 'region-card';
+
+      // Header
+      const head = document.createElement('div');
+      head.className = 'region-head';
+      head.innerHTML =
+        `<span class="region-dot" style="background:${region.color}"></span>` +
+        `<span style="color:${region.color}">${region.name} Region</span>`;
+      card.appendChild(head);
+
+      const body = document.createElement('div');
+      body.className = 'region-body';
+
+      // Sweet 16 label
+      const s16Label = document.createElement('div');
+      s16Label.className = 'round-label';
+      s16Label.textContent = 'Sweet 16';
+      body.appendChild(s16Label);
+
+      // Sweet 16 matchups
+      region.games.forEach((game, gIdx) => {
+        const key = `${region.id}-${gIdx}`;
+        const winner = picks.s16[key];
+        const matchup = makeMatchup(
+          game.map(t => ({ team: t })),
+          (team) => pickS16(key, region.id, team),
+          winner
+        );
+        body.appendChild(matchup);
+      });
+
+      // Arrow
+      const arrow = document.createElement('div');
+      arrow.className = 'arrow';
+      arrow.textContent = '▼';
+      body.appendChild(arrow);
+
+      // Elite 8 label
+      const e8Label = document.createElement('div');
+      e8Label.className = 'round-label';
+      e8Label.textContent = 'Elite 8';
+      body.appendChild(e8Label);
+
+      const e8Team0 = picks.s16[`${region.id}-0`] || null;
+      const e8Team1 = picks.s16[`${region.id}-1`] || null;
+      const e8Winner = picks.e8[region.id];
+
+      const e8Matchup = makeMatchup(
+        [{ team: e8Team0 }, { team: e8Team1 }],
+        (team) => pickE8(region.id, team),
+        e8Winner
+      );
+      body.appendChild(e8Matchup);
+
+      // Arrow + Final Four slot
+      if (e8Winner) {
+        const arrow2 = document.createElement('div');
+        arrow2.className = 'arrow';
+        arrow2.textContent = '▼';
+        body.appendChild(arrow2);
+
+        const ffLabel = document.createElement('div');
+        ffLabel.className = 'round-label';
+        ffLabel.textContent = 'Final Four';
+        body.appendChild(ffLabel);
+
+        const ffSlot = document.createElement('div');
+        ffSlot.className = 'matchup';
+        const ffTeamEl = teamEl(e8Winner, { isWinner: true });
+        ffTeamEl.style.cursor = 'default';
+        ffSlot.appendChild(ffTeamEl);
+        body.appendChild(ffSlot);
+      }
+
+      card.appendChild(body);
+      row.appendChild(card);
+    });
+  }
+
+  function renderFinalFour() {
+    const row = document.getElementById('ffRow');
+    row.innerHTML = '';
+
+    FF_MATCHUPS.forEach(([regionA, regionB], idx) => {
+      const teamA = picks.e8[regionA] || null;
+      const teamB = picks.e8[regionB] || null;
+      const ffKey = `ff-${idx}`;
+      const winner = picks.ff[ffKey];
+
+      const card = document.createElement('div');
+      card.className = 'region-card';
+
+      const head = document.createElement('div');
+      head.className = 'region-head';
+      head.style.color = 'var(--gold)';
+      head.innerHTML = `<span>Semifinal ${idx + 1} — ${cap(regionA)} vs ${cap(regionB)}</span>`;
+      card.appendChild(head);
+
+      const body = document.createElement('div');
+      body.className = 'region-body';
+
+      const label = document.createElement('div');
+      label.className = 'round-label';
+      label.textContent = 'Final Four';
+      body.appendChild(label);
+
+      const matchup = makeMatchup(
+        [{ team: teamA, regionId: regionA }, { team: teamB, regionId: regionB }],
+        (team) => pickFF(ffKey, team),
+        winner
+      );
+      body.appendChild(matchup);
+
+      card.appendChild(body);
+      row.appendChild(card);
+    });
+  }
+
+  function renderChampionship() {
+    const card = document.getElementById('champCard');
+    card.innerHTML = '';
+
+    const teamA = picks.ff['ff-0'] || null;
+    const teamB = picks.ff['ff-1'] || null;
+    const winner = picks.champ;
+
+    const head = document.createElement('div');
+    head.className = 'region-head';
+    head.innerHTML = `<span>🏆 Championship Game</span>`;
+    card.appendChild(head);
+
+    const body = document.createElement('div');
+    body.className = 'region-body';
+
+    const label = document.createElement('div');
+    label.className = 'round-label';
+    label.textContent = 'National Championship';
+    body.appendChild(label);
+
+    const matchup = makeMatchup(
+      [{ team: teamA }, { team: teamB }],
+      (team) => pickChamp(team),
+      winner
+    );
+    body.appendChild(matchup);
+    card.appendChild(body);
+
+    // Champion display
+    const box = document.getElementById('championBox');
+    if (winner) {
+      box.classList.remove('hidden');
+      document.getElementById('champName').textContent = winner.name;
+      document.getElementById('champSeed').textContent = `#${winner.seed} seed`;
+    } else {
+      box.classList.add('hidden');
+    }
+  }
+
+  // Initial render
+  render();
+</script>
+</body>
+</html>
